@@ -62,6 +62,32 @@ activeLabel: string = 'Dashboard';
   logout(): void {
     this.authService.logout();
   }
+
+  /** Name shown in the user chip: the profile's full name, else the login name. */
+  get displayName(): string {
+    return this.user?.userProfile?.fullName?.trim() || this.user?.username || 'User';
+  }
+
+  /** Up to two capital letters for the avatar circle. */
+  get initials(): string {
+    const words = this.displayName.split(/\s+/).filter(Boolean);
+    const letters = words.length > 1 ? words[0][0] + words[words.length - 1][0] : words[0].slice(0, 2);
+    return letters.toUpperCase();
+  }
+
+  /** "ROLE_DES_STATE" -> "Des State". Empty when the user has no role yet. */
+  get roleLabel(): string {
+    const role = this.user?.roles?.[0] ?? this.userRoles[0];
+    if (!role) {
+      return '';
+    }
+    return role
+      .replace(/^ROLE_/, '')
+      .toLowerCase()
+      .split('_')
+      .map((part) => (part.length <= 3 ? part.toUpperCase() : part[0].toUpperCase() + part.slice(1)))
+      .join(' ');
+  }
   ngOnInit(): void {
     this.userRoles = this.authService.getUserRoles();
     this.currentUrl = this.normalizeRoute(this.router.url);

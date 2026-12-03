@@ -81,24 +81,40 @@
 
                     <div class="content-panel">
                         <div class="cust-butns">
-                            <div class="dropdown" id="adminDropdown">
-                                <button class="btn btn-primary btn-sm dropdown-toggle d-flex align-items-center"
-                                    type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                    <img [src]="progfileIcon" style="width: 19px; margin-right: 5px;" alt="Profile" />
-                                    {{ user?.userProfile?.fullName || 'Admin' }}
+                            <div class="dropdown user-menu" id="adminDropdown">
+                                <button class="user-chip dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                                    aria-expanded="false" aria-haspopup="true" [title]="displayName">
+                                    <span class="user-avatar" aria-hidden="true">{{ initials }}</span>
+                                    <span class="user-text">
+                                        <span class="user-name">{{ displayName }}</span>
+                                        <span class="user-role" *ngIf="roleLabel">{{ roleLabel }}</span>
+                                    </span>
                                 </button>
 
-                                <ul class="dropdown-menu dropdown-menu-end">
+                                <ul class="dropdown-menu dropdown-menu-end user-dropdown">
+                                    <li class="user-dropdown-header">
+                                        <span class="user-avatar user-avatar-lg" aria-hidden="true">{{ initials }}</span>
+                                        <div class="user-dropdown-id">
+                                            <div class="user-dropdown-name">{{ displayName }}</div>
+                                            <div class="user-dropdown-sub" *ngIf="user?.email">{{ user?.email }}</div>
+                                        </div>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
                                     <li>
                                         <a class="dropdown-item" [routerLink]="['profile']">
-                                            {{ 'MENU.PROFILE' | translate}}
+                                            <i class="bi bi-person me-2"></i>{{ 'MENU.PROFILE' | translate }}
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" [routerLink]="['/common-post-login/changePassword']">
+                                            <i class="bi bi-key me-2"></i>{{ 'CHANGE_PASSWORD' | translate }}
                                         </a>
                                     </li>
                                 </ul>
                             </div>
 
-                            <button class="btn btn-warning btn-sm me-2" type="button" (click)="logout()">
-                                {{ 'BUTTON.LOGOUT' | translate }}
+                            <button class="btn btn-logout" type="button" (click)="logout()">
+                                <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>{{ 'BUTTON.LOGOUT' | translate }}
                             </button>
                         </div>
 

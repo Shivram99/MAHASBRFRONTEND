@@ -57,10 +57,141 @@ text-align: left;
 .tab-content-set {
     margin-top: 0;
 }
+/* Opens on hover as before (and on click); no gap, so the pointer can move into the menu */
 #adminDropdown:hover .dropdown-menu {
   display: block;
   margin-top: 0;
-  min-width: 134px !important;
+}
+
+/* ---- User chip ---- */
+.user-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    max-width: 320px;
+    padding: 0.25rem 0.75rem 0.25rem 0.3rem;
+    border: 1px solid #cfe0ee;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #0f3d56;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.user-chip:hover,
+.user-chip[aria-expanded="true"] {
+    border-color: #0b5b84;
+    box-shadow: 0 2px 8px rgba(11, 91, 132, 0.18);
+}
+
+.user-chip::after {
+    margin-left: 0.1rem;
+}
+
+.user-avatar {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #00415a;
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+}
+
+.user-avatar-lg {
+    width: 42px;
+    height: 42px;
+    font-size: 0.95rem;
+}
+
+.user-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    text-align: left;
+    line-height: 1.15;
+}
+
+.user-name {
+    font-size: 0.88rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.user-role {
+    font-size: 0.72rem;
+    color: #5b7083;
+    white-space: nowrap;
+}
+
+/* ---- Dropdown ---- */
+.user-dropdown {
+    min-width: 260px;
+    padding: 0.4rem 0;
+    border: 1px solid #d9e6ef;
+    border-radius: 0.75rem;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+}
+
+.user-dropdown-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 1rem;
+}
+
+.user-dropdown-id {
+    min-width: 0;
+}
+
+.user-dropdown-name {
+    font-weight: 600;
+    color: #0f3d56;
+    overflow-wrap: anywhere;
+    line-height: 1.2;
+}
+
+.user-dropdown-sub {
+    font-size: 0.8rem;
+    color: #5b7083;
+    overflow-wrap: anywhere;
+}
+
+.user-dropdown .dropdown-item {
+    padding: 0.5rem 1rem;
+    color: #29485a;
+}
+
+.user-dropdown .dropdown-item:hover,
+.user-dropdown .dropdown-item:focus {
+    background: #eaf4fb;
+    color: #00415a;
+}
+
+/* ---- Log out ---- */
+.btn-logout {
+    display: inline-flex;
+    align-items: center;
+    height: 42px;
+    padding: 0 0.9rem;
+    border: 1px solid #f59e0b;
+    border-radius: 999px;
+    background: #fff8e8;
+    color: #8a5300;
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.btn-logout:hover {
+    background: #f59e0b;
+    color: #ffffff;
 }
 .content {
     position: relative;
@@ -107,6 +238,22 @@ background: #004056;
     .cust-butns {
         justify-content: flex-end;
         gap: 10px;
+    }
+
+    /* Phones: the chip shrinks to the avatar and the log out button to its icon */
+    .user-text {
+        display: none;
+    }
+    .user-chip {
+        padding-right: 0.6rem;
+    }
+    .btn-logout {
+        padding: 0 0.75rem;
+        font-size: 0;
+    }
+    .btn-logout i {
+        font-size: 1.1rem;
+        margin: 0 !important;
     }
 }
 

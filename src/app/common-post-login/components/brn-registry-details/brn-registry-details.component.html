@@ -1,93 +1,76 @@
 <div class="brn-page-shell">
   <div class="brn-filter-panel card-panel" [hidden]="!isAllowed()">
-    <div class="brn-panel-heading">
-      <div>
-        <h4 class="brn-panel-title">Registered Establishments</h4>
-        <p class="brn-panel-subtitle mb-0">Filter BRN records by location, BRN number, and generated date.</p>
-      </div>
-    </div>
-
-    <div class="brn-filter-fields">
-      <div class="brn-filter-cell">
-        <div class="brn-filter-control">
-          <label class="form-label" for="postLoginDistrictFilter">
-            District <span class="required-mark" aria-hidden="true">*</span>
-          </label>
-          <app-multi-select-option
-            [items]="districts"
-            [controlId]="'postLoginDistrictFilter'"
-            [placeholder]="'Select District'"
-            [required]="true"
-            [disabled]="districts.length === 0"
-            (selectionChange)="onSelectionDistrictChange($event)" />
-        </div>
+    <!-- One grid so every label, field and button lines up on the same rows and columns -->
+    <div class="brn-filter-grid">
+      <div class="brn-filter-control cell-district">
+        <label class="form-label" for="postLoginDistrictFilter">
+          District <span class="required-mark" aria-hidden="true">*</span>
+        </label>
+        <app-multi-select-option
+          [items]="districts"
+          [controlId]="'postLoginDistrictFilter'"
+          [placeholder]="'Select District'"
+          [required]="true"
+          [disabled]="districts.length === 0"
+          (selectionChange)="onSelectionDistrictChange($event)" />
       </div>
 
-      <div class="brn-filter-cell">
-        <div class="brn-filter-control">
-          <label class="form-label" for="postLoginTalukaFilter">Taluka</label>
-          <app-multi-select-option
-            [items]="talukas"
-            [controlId]="'postLoginTalukaFilter'"
-            [placeholder]="'Select Taluka'"
-            [disabled]="selectedDistrictIds.length === 0 || talukas.length === 0"
-            (selectionChange)="onSelectionTalukaChange($event)" />
-        </div>
+      <div class="brn-filter-control cell-taluka">
+        <label class="form-label" for="postLoginTalukaFilter">Taluka</label>
+        <app-multi-select-option
+          [items]="talukas"
+          [controlId]="'postLoginTalukaFilter'"
+          [placeholder]="'Select Taluka'"
+          [disabled]="selectedDistrictIds.length === 0 || talukas.length === 0"
+          (selectionChange)="onSelectionTalukaChange($event)" />
       </div>
 
-      <div class="brn-filter-cell">
-        <div class="brn-filter-control">
-          <label for="registerDateFrom" class="form-label"> From</label>
-          <input
-            type="date"
-            id="registerDateFrom"
-            name="registerDateFrom"
-            class="form-control"
-            [(ngModel)]="filters.registerDateFrom"
-            (ngModelChange)="applyFilters()">
-        </div>
+      <div class="brn-filter-control cell-from">
+        <label for="registerDateFrom" class="form-label">Generated from</label>
+        <input
+          type="date"
+          id="registerDateFrom"
+          name="registerDateFrom"
+          class="form-control"
+          [(ngModel)]="filters.registerDateFrom"
+          (ngModelChange)="applyFilters()">
       </div>
 
-      <div class="brn-filter-cell">
-        <div class="brn-filter-control">
-          <label for="registerDateTo" class="form-label">To</label>
-          <input
-            type="date"
-            id="registerDateTo"
-            name="registerDateTo"
-            class="form-control"
-            [(ngModel)]="filters.registerDateTo"
-            (ngModelChange)="applyFilters()">
-        </div>
+      <div class="brn-filter-control cell-to">
+        <label for="registerDateTo" class="form-label">Generated to</label>
+        <input
+          type="date"
+          id="registerDateTo"
+          name="registerDateTo"
+          class="form-control"
+          [(ngModel)]="filters.registerDateTo"
+          (ngModelChange)="applyFilters()">
       </div>
-    </div>
 
-    <div class="brn-filter-action-row">
-      <div class="brn-filter-action">
-        <div class="brn-filter-action-group">
-          <div class="brn-filter-control brn-action-input">
-            <label for="BNR" class="form-label">BRN</label>
-            <input
-              type="text"
-              placeholder="Enter BRN number"
-              class="form-control"
-              id="BNR"
-              name="BNR"
-              [(ngModel)]="BNR"
-              (keypress)="allowOnlyNumbers($event)" />
-          </div>
-          <div class="brn-action-buttons">
-            <button type="button" class="btn btn-primary brn-search-btn" [disabled]="!BNR" (click)="searchBRN()">
-              BRN Search
-            </button>
-            <button type="button" class="btn btn-outline-primary brn-search-btn" (click)="showTodaysGeneratedBrn()">
-              Today's BRN
-            </button>
-            <button type="button" class="btn btn-outline-secondary brn-search-btn" (click)="clearGeneratedDateFilters()">
-              Clear
-            </button>
-          </div>
-        </div>
+      <div class="brn-filter-control cell-brn">
+        <label for="BNR" class="form-label">BRN number</label>
+        <input
+          type="text"
+          inputmode="numeric"
+          placeholder="Enter BRN number"
+          class="form-control"
+          id="BNR"
+          name="BNR"
+          [(ngModel)]="BNR"
+          (keyup.enter)="searchBRN()"
+          (keypress)="allowOnlyNumbers($event)" />
+      </div>
+
+      <div class="brn-action-buttons cell-actions">
+        <button type="button" class="btn btn-primary brn-search-btn" [disabled]="!BNR" (click)="searchBRN()">
+          <i class="bi bi-search me-1" aria-hidden="true"></i>Search
+        </button>
+        <button type="button" class="btn btn-outline-primary brn-search-btn" (click)="showTodaysGeneratedBrn()">
+          <i class="bi bi-calendar-check me-1" aria-hidden="true"></i>Today's BRN
+        </button>
+        <button type="button" class="btn btn-outline-secondary brn-search-btn" (click)="clearGeneratedDateFilters()">
+          <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Clear
+        </button>
       </div>
     </div>
   </div>

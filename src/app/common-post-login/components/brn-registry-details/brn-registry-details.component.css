@@ -47,21 +47,37 @@
   font-size: 0.92rem;
 }
 
-.brn-filter-fields {
+/* One 12-column grid for all filters. Row 1: District | Taluka | From | To.
+   Row 2: BRN number | action buttons. Fields share one height so everything lines up. */
+.brn-filter-grid {
+  --ctl-h: 42px;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 0.9rem 1rem;
   align-items: end;
 }
 
-.brn-filter-cell {
-  min-width: 0;
-}
+.cell-district { grid-column: span 4; }
+.cell-taluka   { grid-column: span 4; }
+.cell-from     { grid-column: span 2; }
+.cell-to       { grid-column: span 2; }
+.cell-brn      { grid-column: span 4; }
+.cell-actions  { grid-column: span 8; }
 
 .brn-filter-control {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  min-width: 0;
+}
+
+.brn-filter-control .form-control {
+  height: var(--ctl-h);
+}
+
+/* The multi-select draws its own box; give it the same height as the inputs */
+.brn-filter-grid ::ng-deep .multi-select-trigger {
+  min-height: var(--ctl-h);
+  height: var(--ctl-h);
 }
 
 .brn-filter-control .form-label,
@@ -80,43 +96,33 @@
   color: #dc3545;
 }
 
-.brn-filter-action-row {
-  margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid #e3edf4;
-}
-
-.brn-filter-action-group {
-  display: grid;
-  grid-template-columns: minmax(200px, 1fr) auto;
-  align-items: end;
-  gap: 0.75rem;
-}
-
-.brn-action-input {
-  min-width: 0;
-}
-
-.brn-action-input .form-control,
+/* Buttons sit on the baseline of the BRN box, same height */
 .brn-search-btn {
-  height: 42px;
+  height: var(--ctl-h, 42px);
 }
 
 .brn-action-buttons {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.5rem;
 }
 
 .brn-search-btn,
 .export-action-btn {
-  min-height: 42px;
-  border-radius: 0.7rem;
+  min-height: 36px;
+  padding: 0 0.85rem;
+  font-size: 0.85rem;
+  line-height: 1;
+  border-radius: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
 }
 
 .brn-search-btn {
-  min-width: 120px;
-  white-space: nowrap;
+  min-width: 0;
 }
 
 .results-panel {
@@ -135,12 +141,12 @@
 .results-actions {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.5rem;
   flex-wrap: wrap;
 }
 
 .export-action-btn {
-  min-width: 146px;
+  min-width: 0;
 }
 
 .export-progress-grid {
@@ -205,15 +211,38 @@
   vertical-align: middle;
 }
 
-.brn-results-table thead th {
-  background: #e9f5fb;
-  color: #0f3d56;
-  font-weight: 700;
+/* Table colours: the app's dark-teal header, white rows alternating with a soft blue tint.
+   Selectors are as specific as the global striped-table rule so these win over it. */
+.brn-results-table.table > thead > tr > th {
+  background-color: #00415a;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.92rem;
   white-space: nowrap;
+  padding: 0.7rem 0.85rem;
+  border-color: #0b5b7a;
 }
 
-.brn-results-table tbody td {
+.brn-results-table.table > tbody > tr > td {
   color: #29485a;
+  padding: 0.6rem 0.85rem;
+  border-color: #dbe7ef;
+  background-color: #ffffff;
+}
+
+.brn-results-table.table-striped > tbody > tr:nth-of-type(odd) > * {
+  background-color: #f2f8fc;
+}
+
+.brn-results-table.table > tbody > tr:hover > * {
+  background-color: #dff0f9;
+}
+
+/* Narrow first column (Sr. No.) */
+.brn-results-table th:first-child,
+.brn-results-table td:first-child {
+  width: 4.5rem;
+  text-align: center;
 }
 
 .brn-link {
@@ -270,17 +299,18 @@
   text-align: center;
 }
 
-/* Filters: 4 columns -> 2 columns -> 1 column as available width shrinks */
-@container brn-page (max-width: 819px) {
-  .brn-filter-fields {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+/* Medium width: District/Taluka on one row, From/To on the next, BRN and buttons below */
+@container brn-page (max-width: 959px) {
+  .cell-district,
+  .cell-taluka,
+  .cell-from,
+  .cell-to {
+    grid-column: span 6;
   }
-}
 
-/* BRN input on its own row, three buttons share the row below */
-@container brn-page (max-width: 679px) {
-  .brn-filter-action-group {
-    grid-template-columns: minmax(0, 1fr);
+  .cell-brn,
+  .cell-actions {
+    grid-column: span 12;
   }
 
   .brn-action-buttons {
@@ -289,10 +319,12 @@
   }
 
   .brn-search-btn {
-    min-width: 0;
     width: 100%;
+    padding: 0 0.5rem;
   }
+}
 
+@container brn-page (max-width: 679px) {
   .card-panel {
     padding: 1rem;
   }
@@ -305,11 +337,26 @@
 
 /* Phones: everything stacks */
 @container brn-page (max-width: 479px) {
-  .brn-filter-fields,
+  .cell-district,
+  .cell-taluka,
+  .cell-from,
+  .cell-to {
+    grid-column: span 12;
+  }
+
+  /* The three small buttons and the two export buttons stay side by side (icons hidden to save room) */
+  .brn-search-btn i {
+    display: none;
+  }
+
   .brn-action-buttons,
   .results-actions {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    gap: 0.4rem;
+  }
+
+  .results-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .results-actions,
@@ -317,8 +364,12 @@
     width: 100%;
   }
 
-  .export-action-btn,
-  .no-form-control {
+  .export-action-btn {
     width: 100%;
+  }
+
+  .brn-results-table th:first-child,
+  .brn-results-table td:first-child {
+    width: 3.5rem;
   }
 }
