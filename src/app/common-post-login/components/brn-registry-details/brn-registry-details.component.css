@@ -14,10 +14,10 @@
 
 .card-panel {
   border: 1px solid #d9e6ef;
-  border-radius: 1rem;
+  border-radius: 0.75rem;
   background: linear-gradient(180deg, #ffffff 0%, #f7fbfe 100%);
-  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
-  padding: 1.15rem;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+  padding: 0.8rem 0.9rem;
 }
 
 .brn-filter-panel {
@@ -50,11 +50,18 @@
 /* One 12-column grid for all filters. Row 1: District | Taluka | From | To.
    Row 2: BRN number | action buttons. Fields share one height so everything lines up. */
 .brn-filter-grid {
-  --ctl-h: 42px;
+  --ctl-h: 36px;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 0.9rem 1rem;
+  gap: 0.55rem 0.75rem;
   align-items: end;
+}
+
+.brn-filter-grid .form-control,
+.brn-filter-grid ::ng-deep .multi-select-trigger {
+  font-size: 0.9rem;
+  padding-top: 0;
+  padding-bottom: 0;
 }
 
 .cell-district { grid-column: span 4; }
@@ -82,7 +89,8 @@
 
 .brn-filter-control .form-label,
 .page-size-control label {
-  margin-bottom: 0.45rem;
+  margin-bottom: 0.2rem;
+  font-size: 0.82rem;
   font-weight: 600;
   color: #19465f;
 }
@@ -110,9 +118,9 @@
 
 .brn-search-btn,
 .export-action-btn {
-  min-height: 36px;
-  padding: 0 0.85rem;
-  font-size: 0.85rem;
+  min-height: 32px;
+  padding: 0 0.7rem;
+  font-size: 0.8rem;
   line-height: 1;
   border-radius: 0.5rem;
   display: inline-flex;
@@ -151,45 +159,48 @@
 
 .export-progress-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.5rem;
 }
 
 .export-progress-card {
   border: 1px solid #d9e2ec;
-  border-radius: 0.85rem;
-  padding: 1rem;
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.7rem;
   background: #ffffff;
 }
 
 .export-progress-header {
   display: flex;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.75rem;
   align-items: center;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.3rem;
 }
 
 .export-progress-title {
+  font-size: 0.82rem;
   font-weight: 700;
   color: #1f2937;
 }
 
 .export-progress-stage {
-  font-size: 0.85rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: #475569;
 }
 
 .export-progress-bar {
-  height: 1rem;
-  margin-bottom: 0.6rem;
+  height: 0.6rem;
+  margin-bottom: 0.25rem;
   background-color: #e5e7eb;
+  font-size: 0.55rem;
 }
 
 .export-progress-message {
-  font-size: 0.92rem;
+  font-size: 0.75rem;
   color: #475569;
+  line-height: 1.2;
 }
 
 .pdf-card {
@@ -308,6 +319,17 @@
     grid-column: span 6;
   }
 
+  /* BRN box and the (compact) buttons stay together on the last row */
+  .cell-brn {
+    grid-column: span 5;
+  }
+
+  .cell-actions {
+    grid-column: span 7;
+  }
+}
+
+@container brn-page (max-width: 679px) {
   .cell-brn,
   .cell-actions {
     grid-column: span 12;
@@ -320,13 +342,7 @@
 
   .brn-search-btn {
     width: 100%;
-    padding: 0 0.5rem;
-  }
-}
-
-@container brn-page (max-width: 679px) {
-  .card-panel {
-    padding: 1rem;
+    padding: 0 0.4rem;
   }
 
   .results-toolbar,
