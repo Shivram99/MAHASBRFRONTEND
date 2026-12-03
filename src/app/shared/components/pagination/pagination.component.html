@@ -2,7 +2,17 @@
 
   <!-- Page Info -->
   <div class="mb-2">
+    <span *ngIf="pageSizeOptions.length > 0">Showing {{ firstItem }}-{{ lastItem }} of {{ totalItems }} &middot; </span>
     Page {{ currentPage }} of {{ totalPages }}
+  </div>
+
+  <!-- Rows per page (only when the parent offers choices) -->
+  <div class="mb-2" *ngIf="pageSizeOptions.length > 0">
+    <label class="me-1 small text-muted" for="pageSizeSelect">Rows per page</label>
+    <select id="pageSizeSelect" class="form-select form-select-sm d-inline-block w-auto"
+      [ngModel]="pageSize" (ngModelChange)="onPageSizeSelected($event)">
+      <option *ngFor="let option of pageSizeOptions" [ngValue]="option">{{ option }}</option>
+    </select>
   </div>
 
   <!-- Jump to Page -->

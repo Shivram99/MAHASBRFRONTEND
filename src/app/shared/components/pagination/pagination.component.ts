@@ -14,12 +14,30 @@ export class PaginationComponent {
   @Input() currentPage: number = 1;
   @Input() windowSize: number = 5;
 
+  /** Optional. When given (e.g. [10, 25, 50]) a "rows per page" selector is shown. */
+  @Input() pageSizeOptions: number[] = [];
+
   @Output() pageChanged = new EventEmitter<number>();
+  /** Emits the new page size when the user picks one from the selector. */
+  @Output() pageSizeChanged = new EventEmitter<number>();
 
   jumpPage: any = ""; // for input box
 
   get totalPages(): number {
     return Math.ceil(this.totalItems / this.pageSize);
+  }
+
+  /** 1-based position of the first row on this page (0 when there are no rows). */
+  get firstItem(): number {
+    return this.totalItems === 0 ? 0 : (this.currentPage - 1) * this.pageSize + 1;
+  }
+
+  get lastItem(): number {
+    return Math.min(this.currentPage * this.pageSize, this.totalItems);
+  }
+
+  onPageSizeSelected(value: string): void {
+    this.pageSizeChanged.emit(Number(value));
   }
 
   // Dynamic sliding window

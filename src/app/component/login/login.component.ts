@@ -135,6 +135,9 @@ export class LoginComponent implements OnInit, AfterViewInit {
           });
         } else if (err.status === 401) {
           this.errorMessage = 'Invalid username or password';
+        } else if (err.status === 403 && err.error?.message) {
+          // e.g. "Your account has been deactivated. Please contact the administrator."
+          this.errorMessage = err.error.message;
         } else {
           this.errorMessage = 'An error occurred. Please try again later.';
         }

@@ -3,6 +3,8 @@ export interface User {
   username: string;
   email: string;
   isFirstTimeLogin?: boolean;
+  /** false = deactivated: the user cannot sign in. Missing means active. */
+  active?: boolean;
   /** Only present in the response to "create user"; shown to the admin once. */
   temporaryPassword?: string;
   roles: string[];

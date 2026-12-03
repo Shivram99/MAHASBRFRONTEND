@@ -1,17 +1,93 @@
-/* Make all scrollable tables consistent */
+/* Scrollable table with a sticky header */
 .table-scroll {
-  max-height: 400px;
-  overflow-y: auto;
-  overflow-x: auto;
-  display: block;          /* important for scroll */
+  max-height: 520px;
+  overflow: auto;
   border: 1px solid #dee2e6;
+  border-radius: 0.375rem;
 }
 
-/* Sticky header for all table headers */
 .table-scroll thead th {
   position: sticky;
   top: 0;
-  background: #f8f9fa;     /* light background */
+  background: #f8f9fa;
   z-index: 2;
-  text-align: center;
+  white-space: nowrap;
+}
+
+/* Icon-only action buttons */
+.icon-btn {
+  border: 0;
+  background: transparent;
+  padding: 0.25rem 0.45rem;
+  margin: 0 0.1rem;
+  font-size: 1.15rem;
+  line-height: 1;
+  border-radius: 0.375rem;
+  color: #6c757d;
+  cursor: pointer;
+}
+
+.icon-btn:hover,
+.icon-btn:focus-visible {
+  background: #eef1f4;
+}
+
+.icon-edit {
+  color: #0d6efd;
+}
+
+.icon-delete {
+  color: #dc3545;
+}
+
+.icon-on {
+  color: #198754;
+  font-size: 1.5rem;
+}
+
+.icon-off {
+  color: #adb5bd;
+  font-size: 1.5rem;
+}
+
+/* Deactivated users look quieter */
+.inactive-row td {
+  background-color: #fafafa;
+}
+
+.inactive-row .fw-semibold,
+.inactive-row .role-badge {
+  opacity: 0.55;
+}
+
+/* Dim the old rows while a new page is loading */
+.is-loading {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.search-box {
+  max-width: 24rem;
+}
+
+.role-badge {
+  background: #e7f1ff;
+  color: #084298;
+  font-weight: 500;
+}
+
+/* Form section headings */
+.section-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6c757d;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.temp-password {
+  font-size: 1.1rem;
+  user-select: all;
 }

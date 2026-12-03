@@ -77,7 +77,7 @@ export class AuthInterceptor implements HttpInterceptor {
           const authService = this.injector.get(AuthService);
           authService.markPasswordChangeRequired();
           void authService.navigateToChangePassword();
-        } else if (error.status === 403 && !skipAuthRedirect) {
+        } else if (error.status === 403 && !skipAuthRedirect && !isAuthEndpoint) {
           void this.injector.get(AuthService).navigateToUnauthorized();
         }
 
