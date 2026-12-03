@@ -7,7 +7,7 @@ import {
   HttpRequest,
 } from '@angular/common/http';
 import { Injectable, Injector } from '@angular/core';
-import { catchError, Observable, throwError } from 'rxjs';
+import { catchError, Observable, switchMap, throwError } from 'rxjs';
 import { AuthService } from './services/auth.service';
 import { TokenStorageService } from './services/token-storage.service';
 
@@ -26,8 +26,16 @@ export class AuthInterceptor implements HttpInterceptor {
     req: HttpRequest<any>,
     next: HttpHandler
   ): Observable<HttpEvent<any>> {
-    const token = this.tokenStorage.getToken();
-    const isSignInRequest = req.url.includes('/api/auth/signin');
+    return this.send(req, next, this.tokenStorage.getToken(), false);
+  }
+
+  private send(
+    req: HttpRequest<any>,
+    next: HttpHandler,
+    token: string | null,
+    isRetry: boolean
+  ): Observable<HttpEvent<any>> {
+    const isAuthEndpoint = /\/api\/auth\/(signin|refresh|logout)/.test(req.url);
     const skipAuthRedirect = req.context.get(SKIP_AUTH_REDIRECT);
 
     const request = token
@@ -40,7 +48,24 @@ export class AuthInterceptor implements HttpInterceptor {
 
     return next.handle(request).pipe(
       catchError((error: HttpErrorResponse) => {
-        if (error.status === 401 && token && !isSignInRequest && !skipAuthRedirect) {
+        // The access token is short-lived (15 min). A 401 usually just means it expired, so renew it
+        // once with the HttpOnly refresh cookie and replay the request. The user never notices.
+        if (error.status === 401 && token && !isAuthEndpoint && !isRetry) {
+          return this.injector.get(AuthService).refreshAccessToken().pipe(
+            switchMap((newToken) => this.send(req, next, newToken, true)),
+            catchError((refreshError: HttpErrorResponse) => {
+              if (refreshError.status === 401 && !skipAuthRedirect) {
+                // The refresh cookie is gone or expired too: the session is really over.
+                this.injector.get(AuthService).handleInvalidSession('login');
+              }
+              // Hand the callers the original 401 (skipAuthRedirect callers end the session themselves).
+              return throwError(() => (refreshError.status === 401 ? error : refreshError));
+            })
+          );
+        }
+
+        if (error.status === 401 && token && !isAuthEndpoint && !skipAuthRedirect) {
+          // A freshly renewed token was rejected as well.
           this.injector.get(AuthService).handleInvalidSession('login');
         }
 

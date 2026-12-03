@@ -58,6 +58,7 @@ export class AuthService {
   private readonly sessionValidationCacheWindowMs = 2 * 60 * 1000;
   private sessionValidationRequest$: Observable<SessionValidationState> | null = null;
   private currentUserRequest$: Observable<LoggedInUser | null> | null = null;
+  private refreshRequest$: Observable<string> | null = null;
   private lastSessionValidatedAt = 0;
 
   constructor(
@@ -105,6 +106,9 @@ export class AuthService {
       username,
       password,
       recaptchaResponse
+    }, {
+      // Lets the browser store the HttpOnly refresh cookie the backend sets on sign-in.
+      withCredentials: true
     }).pipe(
       tap((response) => {
         this.setCurrentUserState(this.normalizeCurrentUser(response.user));
@@ -115,7 +119,8 @@ export class AuthService {
   }
 
   logout(): void {
-    this.http.post<{ message?: string }>(`${environment.apiUrl}/api/auth/logout`, {})
+    // withCredentials sends the refresh cookie so the backend can revoke it and clear it.
+    this.http.post<{ message?: string }>(`${environment.apiUrl}/api/auth/logout`, {}, { withCredentials: true })
       .pipe(
         catchError((error) => {
           console.error('Backend logout failed:', error);
@@ -131,6 +136,43 @@ export class AuthService {
           console.log(response.message);
         }
       });
+  }
+
+  /**
+   * Gets a new short-lived access token using the HttpOnly refresh cookie and stores it.
+   * Concurrent callers (several requests failing with 401 at once) share one network call.
+   * Errors are passed through: 401 means the session is really over, anything else is a hiccup.
+   */
+  refreshAccessToken(): Observable<string> {
+    if (!this.isBrowser) {
+      return throwError(() => new Error('Token refresh is only available in the browser.'));
+    }
+
+    if (!this.refreshRequest$) {
+      this.refreshRequest$ = this.http.post<{ token?: string }>(
+        `${environment.apiUrl}/api/auth/refresh`,
+        {},
+        {
+          withCredentials: true,
+          context: new HttpContext().set(SKIP_AUTH_REDIRECT, true)
+        }
+      ).pipe(
+        map((response) => {
+          const token = response?.token;
+          if (!token || token.trim() === '') {
+            throw new HttpErrorResponse({ status: 401, statusText: 'No token returned' });
+          }
+          this.setSession(token);
+          return token;
+        }),
+        finalize(() => {
+          this.refreshRequest$ = null;
+        }),
+        shareReplay(1)
+      );
+    }
+
+    return this.refreshRequest$;
   }
 
   handleInvalidSession(redirectTo: 'login' | 'home' | null = 'login'): void {
@@ -382,8 +424,12 @@ export class AuthService {
       return false;
     }
 
+    // An expired access token still counts as "signed in": it only lives 15 minutes, and the first
+    // request that gets a 401 renews it silently with the refresh cookie (see AuthInterceptor). If the
+    // refresh cookie is gone too, that same 401 path logs the user out.
     try {
-      return !this.helper.isTokenExpired(token);
+      this.helper.decodeToken(token);
+      return true;
     } catch (error) {
       console.error('Invalid token:', error);
       return false;

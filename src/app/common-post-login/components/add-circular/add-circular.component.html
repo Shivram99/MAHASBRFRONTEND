@@ -63,11 +63,6 @@
                 <input class="form-check-input" type="checkbox" role="switch" [id]="'active-' + c.id"
                   [checked]="isActive(c)" [disabled]="togglingId === c.id" (click)="$event.preventDefault(); toggleActive(c)"
                   [attr.aria-label]="(isActive(c) ? 'Deactivate ' : 'Activate ') + c.subject">
-                <label class="form-check-label" [for]="'active-' + c.id">
-                  <span class="badge" [ngClass]="isActive(c) ? 'bg-success' : 'bg-secondary'">
-                    {{ isActive(c) ? 'Active' : 'Inactive' }}
-                  </span>
-                </label>
               </div>
             </td>
             <td class="text-center">

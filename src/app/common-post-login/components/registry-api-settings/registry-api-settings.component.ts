@@ -24,6 +24,7 @@ export class RegistryApiSettingsComponent implements OnInit, OnDestroy {
   showForm = false;
   isSaving = false;
   busyId: number | null = null;
+  search = '';
   message = '';
   messageType: 'success' | 'danger' | '' = '';
 
@@ -93,6 +94,29 @@ export class RegistryApiSettingsComponent implements OnInit, OnDestroy {
 
   get anyRunning(): boolean {
     return this.apis.some((api) => api.running);
+  }
+
+  get activeCount(): number {
+    return this.apis.filter((api) => api.active).length;
+  }
+
+  get runningCount(): number {
+    return this.apis.filter((api) => api.running).length;
+  }
+
+  /** The list narrowed by the search box (registry, API name or code). */
+  get filteredApis(): RegistryApiAuthConfig[] {
+    const term = this.search.trim().toLowerCase();
+    if (!term) {
+      return this.apis;
+    }
+    return this.apis.filter((api) =>
+      [api.registryName, api.serviceName, api.serviceNameCode].some((value) => (value ?? '').toLowerCase().includes(term))
+    );
+  }
+
+  dismissMessage(): void {
+    this.clearMessage();
   }
 
   openCreate(): void {

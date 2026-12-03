@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, catchError, map, Observable, of, throwError } from 'rxjs';
 import { MstMenu } from '../model/mst-menu';
@@ -7,6 +7,7 @@ import { Menu } from '../interface/menu';
 import { ApiResponse } from '../interface/api-response';
 import { MenuDTO } from '../interface/menu-dto';
 import { AuthService } from './auth.service';
+import { notifyError } from '../shared/utils/notify';
 
 @Injectable({
   providedIn: 'root'
@@ -15,6 +16,7 @@ export class MenuService {
    private menuSubject = new BehaviorSubject<MenuDTO[]>([]);
   menus$ = this.menuSubject.asObservable();
    apiUrl: String = "";
+  private menuLoadErrorShown = false;
     constructor(private http: HttpClient, private authService: AuthService) {
       this.apiUrl = environment.apiUrl;
     }
@@ -111,10 +113,29 @@ export class MenuService {
       `${this.apiUrl}/citizenSearch/menus/my`
     ).pipe(
       map((res) => res.data ?? []),
-      catchError((error) => {
+      catchError((error: HttpErrorResponse) => {
         this.menuSubject.next([]);
+        this.notifyMenuLoadFailed(error);
         return of([]);
       })
-    ).subscribe((menus) => this.menuSubject.next(menus));
+    ).subscribe((menus) => {
+      this.menuLoadErrorShown = false;
+      this.menuSubject.next(menus);
+    });
+  }
+
+  /** Tells the user the menu could not be loaded (once, until a load succeeds again). */
+  private notifyMenuLoadFailed(error: HttpErrorResponse): void {
+    // A 401 already sends the user to the login page, so no extra popup there.
+    if (error.status === 401 || this.menuLoadErrorShown) {
+      return;
+    }
+
+    this.menuLoadErrorShown = true;
+    console.error('Failed to load menus', error);
+    const reason = error.status === 0 || error.status >= 500
+      ? 'The server is not reachable right now.'
+      : 'You may not have access to any menu.';
+    void notifyError(`Unable to load the menu. ${reason} Please refresh the page or try again later.`, 'Menu not loaded');
   }
 }

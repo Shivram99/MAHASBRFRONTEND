@@ -12,3 +12,68 @@ td .small {
   max-width: 28rem;
   overflow-wrap: anywhere;
 }
+
+/* Summary chips above the table */
+.stat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: #eef1f4;
+  color: #344054;
+  font-size: 0.875rem;
+}
+
+.stat-on {
+  background: #d1e7dd;
+  color: #0f5132;
+}
+
+.stat-off {
+  background: #e9ecef;
+  color: #495057;
+}
+
+.stat-running {
+  background: #cff4fc;
+  color: #055160;
+}
+
+.search-box {
+  max-width: 24rem;
+}
+
+/* Form section headings */
+.section-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6c757d;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+/* APIs that are switched off look quieter than the ones that run */
+.inactive-row td {
+  background-color: #fafafa;
+}
+
+.inactive-row .registry-cell,
+.inactive-row .fw-semibold {
+  color: #6c757d;
+}
+
+.registry-cell {
+  min-width: 14rem;
+}
+
+/* Long failure messages stay on three lines; the full text is in the tooltip */
+.run-message {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

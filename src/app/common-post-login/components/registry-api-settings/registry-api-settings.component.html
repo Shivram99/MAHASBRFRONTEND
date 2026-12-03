@@ -1,21 +1,35 @@
 <div class="container">
-  <div class="d-flex justify-content-between align-items-center mb-3">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
     <h2 class="mb-0">Registry API Settings</h2>
-    <button type="button" class="btn btn-primary" (click)="openCreate()" *ngIf="!showForm">+ Add API</button>
+    <button type="button" class="btn btn-primary" (click)="openCreate()" *ngIf="!showForm">
+      <i class="bi bi-plus-lg me-1"></i>Add API
+    </button>
   </div>
-  <p class="text-muted">
+  <p class="text-muted mb-3">
     Only APIs that are switched <strong>on</strong> are called: every night at 2:00 AM, or when you press
     <em>Run now</em>. Each run fetches only data since the last sync.
   </p>
 
-  <div *ngIf="message" class="alert" [ngClass]="messageType === 'success' ? 'alert-success' : 'alert-danger'" role="alert">
+  <div class="d-flex flex-wrap gap-2 mb-3" *ngIf="apis.length > 0">
+    <span class="stat-chip">Total <strong>{{ apis.length }}</strong></span>
+    <span class="stat-chip stat-on">On <strong>{{ activeCount }}</strong></span>
+    <span class="stat-chip stat-off">Off <strong>{{ apis.length - activeCount }}</strong></span>
+    <span class="stat-chip stat-running" *ngIf="anyRunning">
+      <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>Running
+      <strong>{{ runningCount }}</strong>
+    </span>
+  </div>
+
+  <div *ngIf="message" class="alert alert-dismissible fade show" [ngClass]="messageType === 'success' ? 'alert-success' : 'alert-danger'" role="alert">
     {{ message }}
+    <button type="button" class="btn-close" aria-label="Close" (click)="dismissMessage()"></button>
   </div>
 
   <form *ngIf="showForm" [formGroup]="form" (ngSubmit)="save()" novalidate
     class="p-4 border rounded shadow-sm bg-white mb-4">
-    <h5>{{ editingId === null ? 'Add API' : 'Edit API' }}</h5>
+    <h5 class="mb-3">{{ editingId === null ? 'Add API' : 'Edit API' }}</h5>
     <div class="row g-3">
+      <div class="col-12"><div class="section-title">1. Which registry</div></div>
       <div class="col-md-4">
         <label class="form-label" for="serviceName">Name</label>
         <input id="serviceName" class="form-control" formControlName="serviceName" [class.is-invalid]="invalid('serviceName')">
@@ -35,6 +49,7 @@
         <div class="invalid-feedback">Select a registry.</div>
       </div>
 
+      <div class="col-12"><div class="section-title">2. Login</div></div>
       <div class="col-12">
         <label class="form-label" for="authType">Login type</label>
         <div class="d-flex gap-2 align-items-center flex-wrap">
@@ -62,6 +77,31 @@
         </div>
       </ng-container>
 
+      <div class="col-md-6">
+        <label class="form-label" for="username">Username</label>
+        <input id="username" class="form-control" formControlName="username" autocomplete="off" [class.is-invalid]="invalid('username')">
+        <div class="invalid-feedback">Username is required.</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="password">Password</label>
+        <input id="password" type="password" class="form-control" formControlName="password" autocomplete="new-password"
+          [placeholder]="editingPasswordSet ? 'Leave empty to keep the current password' : ''"
+          [class.is-invalid]="invalid('password')">
+        <div class="invalid-feedback">Password is required.</div>
+      </div>
+
+      <div class="col-12"><div class="section-title">3. Data request</div></div>
+      <div class="col-md-8">
+        <label class="form-label" for="apiData">Data URL</label>
+        <input id="apiData" class="form-control" formControlName="apiData" placeholder="https://..." [class.is-invalid]="invalid('apiData')">
+        <div class="invalid-feedback">Enter a full http(s):// address.</div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="apiDataMethod">Data method</label>
+        <select id="apiDataMethod" class="form-select" formControlName="apiDataMethod">
+          <option>POST</option><option>GET</option>
+        </select>
+      </div>
       <div class="col-md-4">
         <label class="form-label" for="dateFromField">"From" date field name</label>
         <input id="dateFromField" class="form-control" formControlName="dateFromField" placeholder="e.g. from_date" [class.is-invalid]="invalid('dateFromField')">
@@ -77,18 +117,6 @@
         <input id="dateFormat" class="form-control" formControlName="dateFormat" placeholder="yyyyMMdd or yyyy-MM-dd" [class.is-invalid]="invalid('dateFormat')">
       </div>
 
-      <div class="col-md-4">
-        <label class="form-label" for="username">Username</label>
-        <input id="username" class="form-control" formControlName="username" autocomplete="off" [class.is-invalid]="invalid('username')">
-        <div class="invalid-feedback">Username is required.</div>
-      </div>
-      <div class="col-md-4">
-        <label class="form-label" for="password">Password</label>
-        <input id="password" type="password" class="form-control" formControlName="password" autocomplete="new-password"
-          [placeholder]="editingPasswordSet ? 'Leave empty to keep the current password' : ''"
-          [class.is-invalid]="invalid('password')">
-        <div class="invalid-feedback">Password is required.</div>
-      </div>
       <div class="col-md-4">
         <label class="form-label" for="syncFromDate">First sync starts from</label>
         <input id="syncFromDate" type="date" class="form-control" formControlName="syncFromDate">
@@ -107,21 +135,9 @@
           Use this only on a trusted/private network, and only for this API.
         </div>
       </div>
-
-      <div class="col-md-8">
-        <label class="form-label" for="apiData">Data URL</label>
-        <input id="apiData" class="form-control" formControlName="apiData" placeholder="https://..." [class.is-invalid]="invalid('apiData')">
-        <div class="invalid-feedback">Enter a full http(s):// address.</div>
-      </div>
-      <div class="col-md-4">
-        <label class="form-label" for="apiDataMethod">Data method</label>
-        <select id="apiDataMethod" class="form-select" formControlName="apiDataMethod">
-          <option>POST</option><option>GET</option>
-        </select>
-      </div>
     </div>
 
-    <div class="mt-3">
+    <div class="mt-4 pt-3 border-top">
       <button type="submit" class="btn btn-success me-2" [disabled]="isSaving">
         <span *ngIf="isSaving" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>Save
       </button>
@@ -129,29 +145,35 @@
     </div>
   </form>
 
+  <div class="mb-2" *ngIf="apis.length > 0">
+    <input type="search" class="form-control search-box" placeholder="Search by registry, API name or code"
+      aria-label="Search registry APIs" [(ngModel)]="search">
+  </div>
+
   <div class="table-responsive">
-    <table class="table table-bordered align-middle bg-white" *ngIf="apis.length > 0; else noApis">
+    <table class="table table-bordered align-middle bg-white" *ngIf="filteredApis.length > 0; else noApis">
       <thead>
         <tr>
           <th>Registry</th>
           <th>API</th>
           <th class="text-center">Active</th>
           <th>Last sync</th>
-          <th>Actions</th>
+          <th class="text-center">Actions</th>
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let api of apis; trackBy: trackById">
-          <td>{{ api.registryName || '-' }}</td>
+        <tr *ngFor="let api of filteredApis; trackBy: trackById" [class.inactive-row]="!api.active">
+          <td class="registry-cell">{{ api.registryName || '-' }}</td>
           <td>
             <div class="fw-semibold">{{ api.serviceName }}</div>
             <div class="small text-muted">{{ api.serviceNameCode }}</div>
           </td>
           <td class="text-center">
-            <div class="form-check form-switch d-inline-block">
+            <div class="form-check form-switch d-inline-block mb-0">
               <input class="form-check-input" type="checkbox" role="switch"
                 [checked]="api.active" [disabled]="busyId === api.id || api.running"
-                (click)="$event.preventDefault(); toggleActive(api)" [attr.aria-label]="'Switch ' + api.serviceName">
+                (click)="$event.preventDefault(); toggleActive(api)"
+                [attr.aria-label]="(api.active ? 'Switch off ' : 'Switch on ') + api.serviceName">
             </div>
           </td>
           <td>
@@ -160,20 +182,32 @@
             </span>
             <span *ngIf="!api.running && api.lastRunStatus === 'SUCCESS'" class="badge bg-success">Success</span>
             <span *ngIf="!api.running && api.lastRunStatus === 'FAILED'" class="badge bg-danger">Failed</span>
-            <span *ngIf="!api.lastRunStatus" class="text-muted">Never run</span>
-            <div class="small" *ngIf="api.lastRunAt">{{ api.lastRunAt | date:'dd-MM-yyyy HH:mm' }}</div>
+            <span *ngIf="!api.lastRunStatus && !api.running" class="badge bg-secondary-subtle text-secondary-emphasis">Never run</span>
+            <div class="small mt-1" *ngIf="api.lastRunAt"><i class="bi bi-clock me-1"></i>{{ api.lastRunAt | date:'dd-MM-yyyy HH:mm' }}</div>
             <div class="small text-muted" *ngIf="api.lastSyncedTo">Synced up to {{ api.lastSyncedTo }}</div>
-            <div class="small" *ngIf="api.lastRunMessage">{{ api.lastRunMessage }}</div>
+            <div class="small run-message" [class.text-danger]="api.lastRunStatus === 'FAILED'" *ngIf="api.lastRunMessage"
+              [title]="api.lastRunMessage">{{ api.lastRunMessage }}</div>
           </td>
-          <td class="text-nowrap">
+          <td class="text-center text-nowrap">
             <button type="button" class="btn btn-outline-primary btn-sm me-1"
-              [disabled]="!api.active || api.running || busyId === api.id" (click)="runNow(api)">Run now</button>
-            <button type="button" class="btn btn-info btn-sm me-1" [disabled]="api.running" (click)="openEdit(api)">Edit</button>
-            <button type="button" class="btn btn-danger btn-sm" [disabled]="api.running" (click)="remove(api)">Delete</button>
+              [disabled]="!api.active || api.running || busyId === api.id" (click)="runNow(api)"
+              [title]="api.active ? 'Fetch data now' : 'Switch the API on to run it'">
+              <i class="bi bi-play-fill"></i> Run now
+            </button>
+            <button type="button" class="btn btn-outline-secondary btn-sm me-1" [disabled]="api.running" (click)="openEdit(api)">
+              <i class="bi bi-pencil-square"></i> Edit
+            </button>
+            <button type="button" class="btn btn-outline-danger btn-sm" [disabled]="api.running" (click)="remove(api)">
+              <i class="bi bi-trash"></i> Delete
+            </button>
           </td>
         </tr>
       </tbody>
     </table>
-    <ng-template #noApis><p>No registry APIs added yet.</p></ng-template>
+    <ng-template #noApis>
+      <p class="text-muted text-center py-4 mb-0">
+        {{ apis.length === 0 ? 'No registry APIs added yet. Click "Add API" to create one.' : 'No registry API matches your search.' }}
+      </p>
+    </ng-template>
   </div>
 </div>
