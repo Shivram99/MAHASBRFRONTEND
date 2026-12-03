@@ -13,10 +13,10 @@
         </thead>
         <tbody>
             <tr *ngFor="let detail of deuplicateDetails; let i = index" >
-                <td>{{ i + 1 }}</td>
+                <td>{{ currentPage * pageSize + i + 1 }}</td>
                 <td>{{ detail.brnNo }}</td>
                 <td>{{ detail.nameOfEstablishmentOrOwner | titleCaseSafe }}</td>
-                <td>{{ detail.district | titleCaseSafe }}</td>
+                <td>{{ detail.taluka | titleCaseSafe }}</td>
                 <td>{{ detail.district | titleCaseSafe }}</td>
                 <td>{{ detail.sector | titleCaseSafe }}</td>
             </tr>
