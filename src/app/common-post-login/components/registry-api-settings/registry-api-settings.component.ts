@@ -50,12 +50,25 @@ export class RegistryApiSettingsComponent implements OnInit, OnDestroy {
       password: [''],
       apiData: ['', [Validators.required, Validators.pattern(/^https?:\/\/\S+$/)]],
       apiDataMethod: ['POST', Validators.required],
-      syncFromDate: ['2015-01-01']
+      syncFromDate: ['2015-01-01'],
+      // MCA only
+      apiKey: [''],
+      privateKey: [''],
+      mcaDataType: ['company master'],
+      mcaStates: ['Maharashtra'],
+      mcaPageLimit: [5000]
     });
   }
 
+  editingApiKeySet = false;
+  editingPrivateKeySet = false;
+
   get isBasic(): boolean {
     return this.form.get('authType')?.value === 'BASIC';
+  }
+
+  get isMca(): boolean {
+    return this.form.get('authType')?.value === 'MCA';
   }
 
   /** BASIC APIs have no separate login call, so the login URL/method are not needed. */
@@ -67,6 +80,37 @@ export class RegistryApiSettingsComponent implements OnInit, OnDestroy {
       authUrl?.setValidators([Validators.required, Validators.pattern(/^https?:\/\/\S+$/)]);
     }
     authUrl?.updateValueAndValidity();
+
+    const apiKey = this.form.get('apiKey');
+    const pageLimit = this.form.get('mcaPageLimit');
+    if (this.isMca) {
+      // The key is only mandatory when none is stored yet.
+      apiKey?.setValidators(this.editingApiKeySet ? [] : [Validators.required]);
+      pageLimit?.setValidators([Validators.required, Validators.min(1), Validators.max(5000)]);
+    } else {
+      apiKey?.clearValidators();
+      pageLimit?.clearValidators();
+    }
+    apiKey?.updateValueAndValidity();
+    pageLimit?.updateValueAndValidity();
+  }
+
+  /** Fills in the settings for the MCA CDM Enterprise API. */
+  applyMcaPreset(): void {
+    this.form.patchValue({
+      authType: 'MCA',
+      authUrl: 'https://mcacdm.nic.in/cdm_iop/api/v1/auth/login',
+      authUrlMethod: 'POST',
+      apiData: 'https://mcacdm.nic.in/cdm_iop/api/v1/bulk',
+      apiDataMethod: 'POST',
+      dateFromField: 'from_date',
+      dateToField: 'to_date',
+      dateFormat: 'yyyy-MM-dd',
+      mcaDataType: 'company master',
+      mcaStates: 'Maharashtra',
+      mcaPageLimit: 5000
+    });
+    this.onAuthTypeChange();
   }
 
   /** Fills in the settings used by the MCGM API (from its documentation). */
@@ -122,9 +166,12 @@ export class RegistryApiSettingsComponent implements OnInit, OnDestroy {
   openCreate(): void {
     this.editingId = null;
     this.editingPasswordSet = false;
+    this.editingApiKeySet = false;
+    this.editingPrivateKeySet = false;
     this.form.reset({
       authType: 'TOKEN', authUrlMethod: 'POST', apiDataMethod: 'POST', syncFromDate: '2015-01-01',
-      dateFromField: 'FromDate', dateToField: 'ToDate', dateFormat: 'yyyy-MM-dd', skipSslVerify: false
+      dateFromField: 'FromDate', dateToField: 'ToDate', dateFormat: 'yyyy-MM-dd', skipSslVerify: false,
+      apiKey: '', privateKey: '', mcaDataType: 'company master', mcaStates: 'Maharashtra', mcaPageLimit: 5000
     });
     this.onAuthTypeChange();
     this.form.get('password')?.setValidators(Validators.required);
@@ -137,6 +184,8 @@ export class RegistryApiSettingsComponent implements OnInit, OnDestroy {
   openEdit(api: RegistryApiAuthConfig): void {
     this.editingId = api.id ?? null;
     this.editingPasswordSet = !!api.passwordSet;
+    this.editingApiKeySet = !!api.apiKeySet;
+    this.editingPrivateKeySet = !!api.privateKeySet;
     this.form.reset({
       serviceName: api.serviceName,
       serviceNameCode: api.serviceNameCode,
@@ -152,7 +201,12 @@ export class RegistryApiSettingsComponent implements OnInit, OnDestroy {
       password: '',
       apiData: api.apiData,
       apiDataMethod: api.apiDataMethod || 'POST',
-      syncFromDate: api.syncFromDate ?? '2015-01-01'
+      syncFromDate: api.syncFromDate ?? '2015-01-01',
+      apiKey: '',
+      privateKey: '',
+      mcaDataType: api.mcaDataType || 'company master',
+      mcaStates: api.mcaStates || 'Maharashtra',
+      mcaPageLimit: api.mcaPageLimit ?? 5000
     });
     this.onAuthTypeChange();
     this.form.get('password')?.clearValidators();

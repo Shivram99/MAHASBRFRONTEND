@@ -56,9 +56,13 @@
           <select id="authType" class="form-select w-auto" formControlName="authType" (change)="onAuthTypeChange()">
             <option value="TOKEN">Token (log in first, then use the token)</option>
             <option value="BASIC">Basic authentication (username + password on every request)</option>
+            <option value="MCA">MCA CDM (token + API key, paged, encrypted)</option>
           </select>
           <button type="button" class="btn btn-outline-secondary btn-sm" (click)="applyMcgmPreset()">
             Use MCGM settings
+          </button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="applyMcaPreset()">
+            Use MCA settings
           </button>
         </div>
       </div>
@@ -89,6 +93,39 @@
           [class.is-invalid]="invalid('password')">
         <div class="invalid-feedback">Password is required.</div>
       </div>
+
+      <ng-container *ngIf="isMca">
+        <div class="col-md-6">
+          <label class="form-label" for="apiKey">API key (X-API-Key)</label>
+          <input id="apiKey" type="password" class="form-control" formControlName="apiKey" autocomplete="new-password"
+            [placeholder]="editingApiKeySet ? 'Leave empty to keep the current key' : ''"
+            [class.is-invalid]="invalid('apiKey')">
+          <div class="invalid-feedback">API key is required.</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="mcaDataType">Data type</label>
+          <select id="mcaDataType" class="form-select" formControlName="mcaDataType">
+            <option value="company master">Company master</option>
+            <option value="llp master">LLP master</option>
+            <option value="foreign master">Foreign company master</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="mcaStates">States (comma separated)</label>
+          <input id="mcaStates" class="form-control" formControlName="mcaStates" placeholder="Maharashtra">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="mcaPageLimit">Records per page (max 5000)</label>
+          <input id="mcaPageLimit" type="number" class="form-control" formControlName="mcaPageLimit"
+            [class.is-invalid]="invalid('mcaPageLimit')">
+          <div class="invalid-feedback">Enter a number from 1 to 5000.</div>
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="privateKey">RSA private key (PEM) &mdash; only if encryption is enabled for your account</label>
+          <textarea id="privateKey" rows="4" class="form-control font-monospace" formControlName="privateKey"
+            [placeholder]="editingPrivateKeySet ? 'A key is saved. Paste a new one only to replace it.' : '-----BEGIN RSA PRIVATE KEY-----'"></textarea>
+        </div>
+      </ng-container>
 
       <div class="col-12"><div class="section-title">3. Data request</div></div>
       <div class="col-md-8">

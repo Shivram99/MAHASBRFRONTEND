@@ -10,11 +10,16 @@ export interface RegistryApiAuthConfig {
   apiData: string;
   apiDataMethod: string;
   active: boolean;
-  authType?: 'TOKEN' | 'BASIC';
+  authType?: 'TOKEN' | 'BASIC' | 'MCA';
   dateFromField?: string;
   dateToField?: string;
   dateFormat?: string;
   skipSslVerify?: boolean;
+  apiKeySet?: boolean;
+  privateKeySet?: boolean;
+  mcaDataType?: string | null;
+  mcaStates?: string | null;
+  mcaPageLimit?: number | null;
   registryId: number | null;
   registryName?: string | null;
   syncFromDate?: string | null;
@@ -36,11 +41,17 @@ export interface RegistryApiAuthConfigRequest {
   apiData: string;
   apiDataMethod: string;
   active: boolean;
-  authType: 'TOKEN' | 'BASIC';
+  authType: 'TOKEN' | 'BASIC' | 'MCA';
   dateFromField: string;
   dateToField: string;
   dateFormat: string;
   skipSslVerify: boolean;
+  /** MCA only. Leave empty on edit to keep the stored value. */
+  apiKey?: string;
+  privateKey?: string;
+  mcaDataType?: string;
+  mcaStates?: string;
+  mcaPageLimit?: number | null;
   registryId: number | null;
   syncFromDate: string | null;
 }
