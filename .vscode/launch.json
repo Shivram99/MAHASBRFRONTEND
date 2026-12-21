@@ -1,21 +1,25 @@
 {
-    // Use IntelliSense to learn about possible attributes.
-    // Hover to view descriptions of existing attributes.
-    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
     "version": "0.2.0",
     "configurations": [
-        
         {
-            "type": "node",
+            "type": "node-terminal",
             "request": "launch",
-            "name": "Launch Program",
-            "skipFiles": [
-                "<node_internals>/**"
-            ],
-            "program": "${workspaceFolder}\\src\\app\\component\\login\\login.component.ts",
-            "outFiles": [
-                "${workspaceFolder}/**/*.js"
-            ]
+            "name": "Start Angular and debug login",
+            "command": "npm.cmd start",
+            "cwd": "${workspaceFolder}",
+            "serverReadyAction": {
+                "pattern": "(https?://localhost:[0-9]+)",
+                "uriFormat": "%s/login",
+                "action": "debugWithEdge",
+                "webRoot": "${workspaceFolder}"
+            }
+        },
+        {
+            "type": "msedge",
+            "request": "launch",
+            "name": "Debug login (Angular already running)",
+            "url": "http://localhost:4200/login",
+            "webRoot": "${workspaceFolder}"
         }
     ]
 }
